@@ -539,14 +539,14 @@ test("oops-error flags Whoops but not loops or hoops", () => {
   assert.deepStrictEqual(scanSource('const a = "whoopsie";\n', "a.ts"), []);
 });
 test("oops-error flags 'Oh no', 'Uh-oh' and 'An unexpected error occurred' (issue #404)", () => {
-    // Issue #404: the issue's repro, all four lines reported.
-    const src = "export const A = () => (\n  <>\n    <p>Oh no! That didn't work.</p>\n    <p>Uh-oh, that didn't work.</p>\n    <p>An unexpected error occurred.</p>\n    <p>An error occurred. Please try again.</p>\n  </>\n);\n";
-    assert.deepStrictEqual(
-          scanSource(src, "ErrorState.tsx").filter((f) => f.rule === "oops-error").map((f) => f.line),
-          [3, 4, 5, 6],
-        );
-    // A thrown error with the same words stays quiet.
-    assert.deepStrictEqual(scanSource('throw new Error("An unexpected error occurred");\n', "a.ts"), []);
+  // Issue #404: the issue's repro, all four lines reported.
+  const src = "export const A = () => (\n  <>\n    <p>Oh no! That didn't work.</p>\n    <p>Uh-oh, that didn't work.</p>\n    <p>An unexpected error occurred.</p>\n    <p>An error occurred. Please try again.</p>\n  </>\n);\n";
+  assert.deepStrictEqual(
+    scanSource(src, "ErrorState.tsx").filter((f) => f.rule === "oops-error").map((f) => f.line),
+    [3, 4, 5, 6],
+  );
+  // A thrown error with the same words stays quiet.
+  assert.deepStrictEqual(scanSource('throw new Error("An unexpected error occurred");\n', "a.ts"), []);
 });
 
 test("oops-error flags 'Something has gone wrong' and 'Something\\'s gone wrong' (issue #822)", () => {
@@ -565,7 +565,7 @@ test("oops-error flags 'Something has gone wrong' and 'Something\\'s gone wrong'
   assert.deepStrictEqual(
     scanSource(
       "<p>Something has gone wrong with your connection. Check your network.</p>\n" +
-        "<p>Something's gone wrong with your connection. Check your network.</p>\n",
+      "<p>Something's gone wrong with your connection. Check your network.</p>\n",
       "ErrorState.tsx",
     ).filter((f) => f.rule === "oops-error"),
     [],
@@ -1062,7 +1062,7 @@ test("--sarif names a file, keeps relative paths relative, and refuses --json be
     // A folder with nothing to scan is an error (exit 1), and the SARIF says the run did not succeed.
     fs.mkdirSync(path.join(dir, "empty"));
     const err = console.error;
-    console.error = () => {};
+    console.error = () => { };
     try {
       assert.strictEqual(main([path.join(dir, "empty"), "--sarif", file]), 1);
     } finally {
@@ -2634,7 +2634,7 @@ test("an unreadable file makes the scan fail, not pass", () => {
   const log = console.log;
   let errors = "";
   console.error = (s) => (errors += s);
-  console.log = () => {};
+  console.log = () => { };
   try {
     assert.strictEqual(main([file]), 1);
     errors = "";
@@ -4339,6 +4339,22 @@ test("unverified-claim flags more audience nouns and × in speed claims (issue #
   assert.deepStrictEqual(rulesFor("<p>Scale: 2×</p>\n"), []);
   // A noun that only starts a longer word is not an audience.
   assert.deepStrictEqual(rulesFor("<p>Join 10 membership workshops</p>\n"), []);
+});
+
+test("unverified-claim detects subscribers, readers and clients (issue #1105)", () => {
+  const rulesFor = (src) => scanSource(src, "Newsletter.tsx", { kind: "web" }).map((f) => f.rule);
+
+  //Number-based social proof using the missing audience nouns.
+  assert.deepStrictEqual(rulesFor("<p>Join 10,000+ subscribers</p>\n"), ["unverified-claim"]);
+  assert.deepStrictEqual(rulesFor("<p>Join 25,000 readers every Friday</p>\n"), ["unverified-claim"]);
+  assert.deepStrictEqual(rulesFor("<p>Trusted by 500+ clients</p>\n"), ["unverified-claim"]);
+  assert.deepStrictEqual(rulesFor("<p>50K+ subscribers</p>\n"), ["unverified-claim"]);
+
+  //Ordinary mentions must not be detected.
+  assert.deepStrictEqual(rulesFor("<p>Manage your subscribers</p>\n"), []);
+  assert.deepStrictEqual(rulesFor("<p>Our readers write in</p>\n"), []);
+
+
 });
 
 test("unverified-claim flags a speed claim written as \"3 times faster\" (issue #823)", () => {
@@ -11072,7 +11088,7 @@ test("back-gesture reports a React Native hardwareBackPress handler that always 
   assert.deepStrictEqual(lines('BackHandler.addEventListener("hardwareBackPress", () => { if (open) { close(); return true; } return false; });\n'), []);
   assert.deepStrictEqual(lines('BackHandler.addEventListener("hardwareBackPress", onBack);\n'), []);
   assert.deepStrictEqual(lines('BackHandler.addEventListener("hardwareBackPress", () => false);\n'), []);
-    // A line break after return returns undefined, not true (automatic semicolon insertion).
+  // A line break after return returns undefined, not true (automatic semicolon insertion).
   assert.deepStrictEqual(lines('BackHandler.addEventListener("hardwareBackPress", () => { return\n  true; });\n'), []);
 });
 
@@ -11577,7 +11593,7 @@ test("an .xml file that declares the android namespace is scanned whatever its r
   // XML with neither the namespace nor an Android tag is still skipped.
   assert.deepStrictEqual(scanSource('<project><item android:textSize="12dp"/></project>\n', "pom.xml"), []);
   assert.deepStrictEqual(scanSource('<svg><item android:textSize="12dp"/></svg>\n', "a.xml"), []);
-    // A namespace that only appears inside a comment does not count.
+  // A namespace that only appears inside a comment does not count.
   assert.deepStrictEqual(scanSource('<project><!-- xmlns:android="http://schemas.android.com/apk/res/android" --><item android:textSize="12dp"/></project>\n', "pom.xml"), []);
 });
 
